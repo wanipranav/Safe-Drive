@@ -21,10 +21,17 @@ export function measure(p: Point[], width: number, height: number): Metrics | nu
 export const ALERTS: Alert[] = ['Eye closure','Mouth opening','Head deviation']
 export const DURATIONS = [1500,1200,2000] as const
 export const freshTimers = (): (number|null)[] => [null,null,null]
-export function evaluate(m: Metrics, base: Metrics, timers: (number|null)[], now: number) {
-  const conditions = [m.ear < Math.max(.09,base.ear*.66),m.mar > Math.max(.35,base.mar+.23),Math.abs(m.yaw-base.yaw)>.13 || Math.abs(m.pitch-base.pitch)>.12]
+export type Sensitivity = 'low' | 'standard' | 'high'
+export const PRESETS = {
+  low: { eye: .58, mouth: .30, yaw: .17, pitch: .16, durations: [1900, 1600, 2500] },
+  standard: { eye: .66, mouth: .23, yaw: .13, pitch: .12, durations: DURATIONS },
+  high: { eye: .74, mouth: .17, yaw: .10, pitch: .09, durations: [1100, 900, 1500] },
+} as const
+export function evaluate(m: Metrics, base: Metrics, timers: (number|null)[], now: number, sensitivity: Sensitivity = 'standard') {
+  const preset = PRESETS[sensitivity]
+  const conditions = [m.ear < Math.max(.09,base.ear*preset.eye),m.mar > Math.max(.35,base.mar+preset.mouth),Math.abs(m.yaw-base.yaw)>preset.yaw || Math.abs(m.pitch-base.pitch)>preset.pitch]
   const next = conditions.map((active,i) => active ? timers[i] ?? now : null)
-  return {timers:next,alerts:ALERTS.filter((_,i)=>next[i]!==null && now-next[i]!>=DURATIONS[i])}
+  return {timers:next,alerts:ALERTS.filter((_,i)=>next[i]!==null && now-next[i]!>=preset.durations[i])}
 }
 export function baseline(samples: Metrics[]): Metrics | null {
   if(samples.length<15) return null

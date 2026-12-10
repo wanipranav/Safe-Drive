@@ -8,3 +8,7 @@ describe('monitoring logic',()=>{
  it('rejects insufficient or unsuitable calibration',()=>{expect(baseline([b])).toBeNull();expect(baseline(Array(20).fill({...b,ear:.05}))).toBeNull();expect(baseline(Array(20).fill(b))).toEqual(b)})
  it('rejects missing landmark geometry',()=>{expect(measure([],640,480)).toBeNull()})
 })
+describe('sensitivity presets',()=>{
+ it('keeps the default threshold and duration',()=>{const m={...b,ear:.17};expect(evaluate(m,b,evaluate(m,b,freshTimers(),0).timers,1500).alerts).toEqual(['Eye closure'])})
+ it('uses shorter duration at high sensitivity',()=>{const m={...b,ear:.21};const a=evaluate(m,b,freshTimers(),0,'high');expect(evaluate(m,b,a.timers,1100,'high').alerts).toContain('Eye closure');expect(evaluate(m,b,a.timers,1100,'low').alerts).toEqual([])})
+})
