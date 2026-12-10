@@ -86,11 +86,19 @@ mar_history = deque(maxlen=SMOOTH_WINDOW)
 distract_counter = 0          # for side offset
 no_face_counter = 0           # for face completely gone
 
+print("Starting SafeDrive - opening webcam...")
 cap = cv2.VideoCapture(0)
+if not cap.isOpened():
+    print("ERROR: Could not open webcam. Please ensure a camera is connected and accessible.")
+    cap.release()
+    cv2.destroyAllWindows()
+    raise SystemExit(1)
+print("Webcam opened successfully. Press 'q' or ESC to quit.")
 
 while True:
     ret, frame = cap.read()
     if not ret:
+        print("ERROR: Failed to read from webcam. Exiting.")
         break
 
     frame = imutils.resize(frame, width=800)
